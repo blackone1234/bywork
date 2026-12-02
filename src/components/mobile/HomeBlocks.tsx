@@ -59,19 +59,38 @@ export function MobileResidualLeaveRow({ days }: { days: string }) {
 }
 
 /** S04/S07의 "주간 누적" 캡션 + 값 + 진행 바. */
-export function MobileWeeklyProgress({ current, total, percent }: { current: string; total: string; percent: number }) {
+export function MobileWeeklyProgress({
+  current,
+  total,
+  percent,
+  overFromPercent,
+  overtime,
+}: {
+  current: string;
+  total: string;
+  percent: number;
+  /** 바에서 노랑이 시작되는 지점(주 40h) — 100이면 노랑 없음. */
+  overFromPercent?: number;
+  /** "Xh Ym" — 40h를 넘겼을 때만 값이 있다. */
+  overtime?: string | null;
+}) {
   return (
     <div className="flex w-full flex-col items-start gap-[4px]">
       {/* 부모 전체가 Figma에서 font-SemiBold — 자식에 상속 안 되니 각 텍스트에 직접
           font-semibold을 주고, leading-none으로 line-height 여백을 없애서 gap-4가
           실제로 4px로 보이게 한다(이전 사례와 동일 원인). */}
       <p className="leading-none text-[12px] font-semibold tracking-[-0.24px] text-[var(--mobile-color-hint)]">주간 누적</p>
-      <div className="flex items-end gap-[var(--mobile-space-10)]">
-        <p className="leading-none text-[18px] font-semibold tracking-[-0.36px] text-[var(--mobile-color-mint)]">{current}</p>
-        <p className="leading-none text-[12px] font-semibold tracking-[-0.24px] text-[var(--mobile-color-hint)]">/  {total}</p>
+      <div className="flex w-full items-end justify-between">
+        <div className="flex items-end gap-[var(--mobile-space-10)]">
+          <p className="leading-none text-[18px] font-semibold tracking-[-0.36px] text-[var(--mobile-color-mint)]">{current}</p>
+          <p className="leading-none text-[12px] font-semibold tracking-[-0.24px] text-[var(--mobile-color-hint)]">/  {total}</p>
+        </div>
+        {overtime && (
+          <p className="leading-none text-[12px] font-semibold tracking-[-0.24px] text-[var(--mobile-color-accent)]">{overtime} 초과</p>
+        )}
       </div>
       <div className="w-full pt-[6px]">
-        <MobileProgressBar percent={percent} />
+        <MobileProgressBar percent={percent} overFromPercent={overFromPercent} />
       </div>
     </div>
   );

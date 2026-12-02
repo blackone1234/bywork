@@ -19,24 +19,51 @@ export function MobileStatCard({ value, label }: { value: string; label: string 
 }
 
 /** S13 "주별 근무시간" — 라벨 + 가로 막대(line-gray 트랙 + mint 채움) + 값. */
-export function MobileHorizontalBarRow({ label, value, percent }: { label: string; value: string; percent: number }) {
+export function MobileHorizontalBarRow({
+  label,
+  value,
+  percent,
+  overFromPercent = 100,
+  overtime,
+}: {
+  label: string;
+  value: string;
+  percent: number;
+  /** 바에서 노랑(초과근무)이 시작되는 지점 — 100이면 노랑 없음. */
+  overFromPercent?: number;
+  /** "Xh Ym" — 주 40h를 넘긴 주에만 값이 있고, 행 아래 우측에 노랑으로 표시. */
+  overtime?: string | null;
+}) {
   const clamped = Math.min(100, Math.max(0, percent));
+  const base = Math.min(clamped, overFromPercent);
+  const over = clamped - base;
   return (
-    <div className="flex w-full items-center gap-[20px]">
-      <p className="w-6 shrink-0 text-center text-[length:var(--mobile-text-badge)] font-semibold tracking-[var(--mobile-text-badge-tracking)] text-[var(--mobile-color-soft-gray)]">
-        {label}
-      </p>
-      <div className="h-2 flex-1 rounded-[2px] bg-[var(--mobile-color-line-gray)]">
-        {/* 파일럿(B): 0%→실제값 CSS transition — width 값 자체는 호출부(StatsView)가
-            useMotionReveal()로 0/실제값을 넘겨준다. */}
-        <div
-          className="h-2 rounded-[2px] bg-[var(--mobile-color-mint)] transition-[width] duration-[900ms] ease-out"
-          style={{ width: `${clamped}%` }}
-        />
+    <div className="flex w-full flex-col gap-[4px]">
+      <div className="flex w-full items-center gap-[20px]">
+        <p className="w-6 shrink-0 text-center text-[length:var(--mobile-text-badge)] font-semibold tracking-[var(--mobile-text-badge-tracking)] text-[var(--mobile-color-soft-gray)]">
+          {label}
+        </p>
+        <div className="flex h-2 flex-1 overflow-hidden rounded-[2px] bg-[var(--mobile-color-line-gray)]">
+          {/* 파일럿(B): 0%→실제값 CSS transition — width 값 자체는 호출부(StatsView)가
+              useMotionReveal()로 0/실제값을 넘겨준다. */}
+          <div
+            className="h-2 bg-[var(--mobile-color-mint)] transition-[width] duration-[900ms] ease-out"
+            style={{ width: `${base}%` }}
+          />
+          <div
+            className="h-2 bg-[var(--mobile-color-accent)] transition-[width] duration-[900ms] ease-out"
+            style={{ width: `${over}%` }}
+          />
+        </div>
+        <p className="w-6 shrink-0 text-right text-[length:var(--mobile-text-badge)] font-semibold tracking-[var(--mobile-text-badge-tracking)] text-[var(--mobile-color-black)]">
+          {value}
+        </p>
       </div>
-      <p className="w-6 shrink-0 text-right text-[length:var(--mobile-text-badge)] font-semibold tracking-[var(--mobile-text-badge-tracking)] text-[var(--mobile-color-black)]">
-        {value}
-      </p>
+      {overtime && (
+        <p className="self-end text-[length:var(--mobile-text-badge)] font-semibold tracking-[var(--mobile-text-badge-tracking)] text-[var(--mobile-color-accent)]">
+          {overtime} 초과
+        </p>
+      )}
     </div>
   );
 }

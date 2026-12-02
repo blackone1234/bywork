@@ -10,12 +10,15 @@ import { getTodayAttendanceState, type AttendanceEventType } from "@/lib/attenda
 import { getThisWeekWeekdayHours, type WeekdayHoursEntry } from "@/lib/employeeAttendanceStats";
 import { getLeaveBalance } from "@/lib/employeeLeaveRequests";
 import { getStandardStartTime } from "@/lib/companySettings";
+import { WEEKLY_OVERTIME_THRESHOLD_HOURS, formatWeeklyOvertime } from "@/lib/overtime";
 import type { AuthMethodDb } from "@/lib/employees";
 import { AttendanceActionButton, AttendanceWorkingButtons } from "./AttendanceButtons";
 
 export const dynamic = "force-dynamic";
 
 const WEEKLY_LEGAL_LIMIT_HOURS = 52;
+/** 주간 누적 바(52h 기준)에서 40h 지점 — 여기부터 노랑(초과근무). */
+const WEEKLY_OVER_FROM_PERCENT = (WEEKLY_OVERTIME_THRESHOLD_HOURS / WEEKLY_LEGAL_LIMIT_HOURS) * 100;
 
 type HomeState = "before" | "working" | "out" | "field" | "done";
 
@@ -206,7 +209,7 @@ function HomeContent({
           <AttendanceWorkingButtons authMethod={authMethod} />
         </div>
         <div className="stagger-item" style={{ animationDelay: "140ms" }}>
-          <MobileWeeklyProgress current={weeklyTotalLabel} total={`${WEEKLY_LEGAL_LIMIT_HOURS}h`} percent={weeklyPercent} />
+          <MobileWeeklyProgress current={weeklyTotalLabel} total={`${WEEKLY_LEGAL_LIMIT_HOURS}h`} percent={weeklyPercent} overFromPercent={WEEKLY_OVER_FROM_PERCENT} overtime={formatWeeklyOvertime(weeklyTotalHours)} />
         </div>
       </>
     );
@@ -284,7 +287,7 @@ function HomeContent({
           </div>
         </div>
         <div className="stagger-item flex w-full flex-col gap-[6px]" style={{ animationDelay: "140ms" }}>
-          <MobileWeeklyProgress current={weeklyTotalLabel} total={`${WEEKLY_LEGAL_LIMIT_HOURS}h`} percent={weeklyPercent} />
+          <MobileWeeklyProgress current={weeklyTotalLabel} total={`${WEEKLY_LEGAL_LIMIT_HOURS}h`} percent={weeklyPercent} overFromPercent={WEEKLY_OVER_FROM_PERCENT} overtime={formatWeeklyOvertime(weeklyTotalHours)} />
           <MobileWeekdayHoursRow days={weekdayHours} />
         </div>
       </>

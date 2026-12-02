@@ -7,6 +7,7 @@ import { MobilePendingReviewBanner } from "@/components/mobile/StatusBadge";
 import { MobileStatCard, MobileHorizontalBarRow, MobileVerticalBarChart, MobileSummaryRow } from "@/components/mobile/StatCard";
 import { MobileInfoBox, MobileInfoRow } from "@/components/mobile/InfoBox";
 import { useCountUp, useMotionReveal } from "@/lib/useCountUp";
+import { WEEKLY_OVERTIME_THRESHOLD_HOURS, formatWeeklyOvertime } from "@/lib/overtime";
 import type { MonthlyStats, YearlyStats } from "@/lib/employeeAttendanceStats";
 
 export type StatsViewProps = {
@@ -118,6 +119,9 @@ function MonthlyView({
                   label={week.label}
                   value={`${Math.round(week.hours)}h`}
                   percent={revealed ? week.percent : 0}
+                  // 막대 끝 = 그 주 근무시간(40h 넘으면 막대가 꽉 차고 40h 지점부터 노랑)
+                  overFromPercent={week.hours > WEEKLY_OVERTIME_THRESHOLD_HOURS ? (WEEKLY_OVERTIME_THRESHOLD_HOURS / week.hours) * 100 : 100}
+                  overtime={formatWeeklyOvertime(week.hours)}
                 />
               ))}
             </div>
